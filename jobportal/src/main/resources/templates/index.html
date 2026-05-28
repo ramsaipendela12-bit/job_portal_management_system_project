@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Job Portal - Home')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Find Your Dream Job</h1>
+        <p>Connect with top employers. Browse thousands of opportunities. Launch your career today.</p>
+        <div class="hero-actions">
+            <a th:href="@{/jobs}" class="btn btn-primary btn-lg">Browse Jobs</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-outline btn-lg">Get Started</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Latest Job Openings</h2>
+        <div class="job-grid">
+            <div th:each="job : ${jobs}" class="card job-card">
+                <div class="job-card-header">
+                    <h3 th:text="${job.title}">Job Title</h3>
+                    <span class="badge" th:text="${job.employmentType}">Full-time</span>
+                </div>
+                <p class="job-company" th:text="${job.postedBy?.company ?: 'Company'}">Company</p>
+                <div class="job-meta">
+                    <span>📍 <span th:text="${job.location}">Location</span></span>
+                    <span>💼 <span th:text="${job.experienceRequired}">Experience</span></span>
+                </div>
+                <p class="job-skills" th:text="${job.skillsRequired}">Skills</p>
+                <div class="job-salary" th:if="${job.salaryMin != null}">
+                    💰 ₹<span th:text="${#numbers.formatDecimal(job.salaryMin, 0, 0)}">0</span>
+                    - ₹<span th:text="${#numbers.formatDecimal(job.salaryMax, 0, 0)}">0</span>/month
+                </div>
+                <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-primary btn-block">View Details</a>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(jobs)}" class="empty-state">
+            <p>No jobs available at the moment. Check back soon!</p>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose JobPortal?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Smart Search</h3>
+                <p>Filter jobs by category, location, experience, and more</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Easy Apply</h3>
+                <p>Upload your resume and apply with one click</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Track Status</h3>
+                <p>Monitor your application status in real-time</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

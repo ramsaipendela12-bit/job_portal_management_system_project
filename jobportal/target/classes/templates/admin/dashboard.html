@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Admin Dashboard - Job Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container section">
+    <h1>Admin Dashboard 🛡️</h1>
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" th:text="${totalUsers}">0</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-number" th:text="${#lists.size(students)}">0</div><div class="stat-label">Students</div></div>
+        <div class="stat-card"><div class="stat-number" th:text="${#lists.size(employers)}">0</div><div class="stat-label">Employers</div></div>
+        <div class="stat-card"><div class="stat-number" th:text="${#lists.size(jobs)}">0</div><div class="stat-label">Active Jobs</div></div>
+    </div>
+
+    <h2 class="section-title">All Students</h2>
+    <div class="table-responsive">
+        <table class="data-table" th:if="${!#lists.isEmpty(students)}">
+            <thead><tr><th>Name</th><th>Email</th><th>Skills</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr th:each="s : ${students}">
+                    <td th:text="${s.fullName}">Name</td><td th:text="${s.email}">Email</td>
+                    <td th:text="${s.skills ?: 'N/A'}">Skills</td>
+                    <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy')}">Date</td>
+                    <td>
+                        <form th:action="@{/admin/delete-user/{id}(id=${s.id})}" method="post" onsubmit="return confirm('Delete user?')">
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">All Employers</h2>
+    <div class="table-responsive">
+        <table class="data-table" th:if="${!#lists.isEmpty(employers)}">
+            <thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr th:each="e : ${employers}">
+                    <td th:text="${e.fullName}">Name</td><td th:text="${e.email}">Email</td>
+                    <td th:text="${e.company ?: 'N/A'}">Company</td>
+                    <td th:text="${#temporals.format(e.createdAt, 'dd MMM yyyy')}">Date</td>
+                    <td>
+                        <form th:action="@{/admin/delete-user/{id}(id=${e.id})}" method="post" onsubmit="return confirm('Delete user?')">
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">All Active Jobs</h2>
+    <div class="table-responsive">
+        <table class="data-table" th:if="${!#lists.isEmpty(jobs)}">
+            <thead><tr><th>Title</th><th>Company</th><th>Category</th><th>Location</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr th:each="j : ${jobs}">
+                    <td th:text="${j.title}">Title</td>
+                    <td th:text="${j.postedBy?.company ?: 'N/A'}">Company</td>
+                    <td th:text="${j.category}">Category</td>
+                    <td th:text="${j.location}">Location</td>
+                    <td>
+                        <form th:action="@{/admin/delete-job/{id}(id=${j.id})}" method="post" onsubmit="return confirm('Deactivate?')">
+                            <button class="btn btn-sm btn-danger">Deactivate</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

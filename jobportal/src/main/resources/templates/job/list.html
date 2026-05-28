@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Browse Jobs - Job Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container section">
+    <h1 class="section-title">Browse Jobs</h1>
+
+    <div class="search-bar">
+        <form th:action="@{/jobs/search}" method="get" class="search-form">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search jobs by title, skills, description...">
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                <option value="IT" th:selected="${category == 'IT'}">IT</option>
+                <option value="Analytics" th:selected="${category == 'Analytics'}">Analytics</option>
+                <option value="Marketing" th:selected="${category == 'Marketing'}">Marketing</option>
+                <option value="Finance" th:selected="${category == 'Finance'}">Finance</option>
+                <option value="HR" th:selected="${category == 'HR'}">HR</option>
+            </select>
+            <select name="type" class="form-control">
+                <option value="">All Types</option>
+                <option value="Full-time" th:selected="${type == 'Full-time'}">Full-time</option>
+                <option value="Part-time" th:selected="${type == 'Part-time'}">Part-time</option>
+                <option value="Internship" th:selected="${type == 'Internship'}">Internship</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <div class="job-grid">
+        <div th:each="job : ${jobs}" class="card job-card">
+            <div class="job-card-header">
+                <h3 th:text="${job.title}">Title</h3>
+                <span class="badge" th:text="${job.employmentType}">Type</span>
+            </div>
+            <p class="job-company" th:text="${job.postedBy?.company ?: 'Company'}">Company</p>
+            <div class="job-meta">
+                <span>📍 <span th:text="${job.location}">Location</span></span>
+                <span>💼 <span th:text="${job.experienceRequired}">Exp</span></span>
+            </div>
+            <p class="job-skills" th:text="${job.skillsRequired}">Skills</p>
+            <div class="job-salary" th:if="${job.salaryMin != null}">
+                💰 ₹<span th:text="${#numbers.formatDecimal(job.salaryMin, 0, 0)}">0</span>
+                - ₹<span th:text="${#numbers.formatDecimal(job.salaryMax, 0, 0)}">0</span>/month
+            </div>
+            <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-primary btn-block">View Details</a>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(jobs)}" class="empty-state">
+        <p>No jobs found matching your criteria.</p>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

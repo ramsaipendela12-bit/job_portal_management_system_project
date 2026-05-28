@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Job Details - Job Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container section">
+    <div class="job-detail-card">
+        <div class="job-detail-header">
+            <h1 th:text="${job.title}">Job Title</h1>
+            <span class="badge badge-lg" th:text="${job.employmentType}">Type</span>
+        </div>
+        <p class="job-company-lg" th:text="${job.postedBy?.company ?: 'Company'}">Company</p>
+
+        <div class="job-detail-meta">
+            <div class="meta-item"><strong>📍 Location:</strong> <span th:text="${job.location}">Location</span></div>
+            <div class="meta-item"><strong>💼 Experience:</strong> <span th:text="${job.experienceRequired}">Exp</span></div>
+            <div class="meta-item"><strong>📂 Category:</strong> <span th:text="${job.category}">Category</span></div>
+            <div class="meta-item" th:if="${job.salaryMin != null}">
+                <strong>💰 Salary:</strong> ₹<span th:text="${#numbers.formatDecimal(job.salaryMin, 0, 0)}">0</span>
+                - ₹<span th:text="${#numbers.formatDecimal(job.salaryMax, 0, 0)}">0</span>/month
+            </div>
+            <div class="meta-item"><strong>📅 Posted:</strong> <span th:text="${#temporals.format(job.postedAt, 'dd MMM yyyy')}">Date</span></div>
+            <div class="meta-item"><strong>👥 Applications:</strong> <span th:text="${applicationCount}">0</span></div>
+        </div>
+
+        <div class="job-detail-section">
+            <h3>Skills Required</h3>
+            <div class="skills-tags">
+                <span th:each="skill : ${#strings.arraySplit(job.skillsRequired, ',')}" class="skill-tag" th:text="${#strings.trim(skill)}">Skill</span>
+            </div>
+        </div>
+
+        <div class="job-detail-section">
+            <h3>Description</h3>
+            <p th:text="${job.description}">Description</p>
+        </div>
+
+        <div sec:authorize="hasRole('STUDENT')" class="apply-section">
+            <div th:if="${hasApplied}" class="alert alert-success">✅ You have already applied for this job.</div>
+            <form th:unless="${hasApplied}" th:action="@{/student/apply/{id}(id=${job.id})}" method="post">
+                <div class="form-group">
+                    <label>Cover Letter (Optional)</label>
+                    <textarea name="coverLetter" class="form-control" rows="4" placeholder="Write a brief cover letter..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Apply Now</button>
+            </form>
+        </div>
+
+        <div sec:authorize="isAnonymous()" class="apply-section">
+            <p><a th:href="@{/login}">Login</a> as a student to apply for this job.</p>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

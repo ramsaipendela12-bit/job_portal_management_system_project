@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Applicants - Job Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container section">
+    <h1>Applicants for: <span th:text="${job.title}">Job</span></h1>
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="table-responsive">
+        <table class="data-table" th:if="${!#lists.isEmpty(applications)}">
+            <thead><tr><th>Name</th><th>Email</th><th>Skills</th><th>Resume</th><th>Applied On</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="app : ${applications}">
+                    <td th:text="${app.applicant.fullName}">Name</td>
+                    <td th:text="${app.applicant.email}">Email</td>
+                    <td th:text="${app.applicant.skills ?: 'N/A'}">Skills</td>
+                    <td><span th:if="${app.applicant.resumePath != null}" class="text-success">📄 Uploaded</span><span th:if="${app.applicant.resumePath == null}" class="text-muted">No resume</span></td>
+                    <td th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy')}">Date</td>
+                    <td><span class="status-badge" th:classappend="${app.status.name() == 'APPLIED' ? 'status-applied' : (app.status.name() == 'SHORTLISTED' ? 'status-shortlisted' : 'status-rejected')}" th:text="${app.status}">Status</span></td>
+                    <td class="action-buttons">
+                        <form th:action="@{/employer/application/{id}/status(id=${app.id})}" method="post" style="display:inline;">
+                            <input type="hidden" name="jobId" th:value="${job.id}">
+                            <button type="submit" name="status" value="SHORTLISTED" class="btn btn-sm btn-primary">Shortlist</button>
+                            <button type="submit" name="status" value="REJECTED" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${#lists.isEmpty(applications)}" class="empty-state"><p>No applications yet.</p></div>
+    <a th:href="@{/employer/dashboard}" class="btn btn-outline" style="margin-top:20px;">← Back</a>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('My Profile - Job Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div class="container section">
+    <h1>My Profile</h1>
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="profile-grid">
+        <div class="card">
+            <h3>Update Profile</h3>
+            <form th:action="@{/student/profile}" th:object="${user}" method="post">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" th:field="*{phone}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Skills (comma-separated)</label>
+                    <input type="text" th:field="*{skills}" class="form-control" placeholder="Java, Python, React">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Upload Resume</h3>
+            <form th:action="@{/student/upload-resume}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Resume (PDF, DOC - Max 5MB)</label>
+                    <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx" required>
+                </div>
+                <p th:if="${user.resumePath != null}" class="text-success">✅ Resume already uploaded</p>
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

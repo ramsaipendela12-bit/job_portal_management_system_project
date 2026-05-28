@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-container">
+        <a th:href="@{/}" class="nav-brand">🎯 JobPortal</a>
+        <div class="nav-links">
+            <a th:href="@{/jobs}">Browse Jobs</a>
+            <span sec:authorize="isAuthenticated()">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+                </form>
+            </span>
+            <span sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-sm btn-primary">Login</a>
+                <a th:href="@{/register}" class="btn btn-sm btn-outline">Register</a>
+            </span>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
